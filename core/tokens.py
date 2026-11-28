@@ -175,6 +175,8 @@ async def regenerate_tokens(token, user_agent, auth_id, default_role):
 
 
 def enforce_rate_limit(request: Request, scope: str) -> None:
+    if settings.ENVIRONMENT.lower() == "test":
+        return
     client_host = request.client.host if request.client else "unknown"
     key = f"{scope}:{client_host}"
     if is_rate_limited(

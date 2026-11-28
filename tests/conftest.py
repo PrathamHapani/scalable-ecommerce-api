@@ -27,7 +27,7 @@ from tests.sample_datas.samples import (
     sample_get_verified_vendor,
 )
 from tests.sample_datas.testdb import engine, mock_get_db
-from core.db import Base
+from core.db import Base, engine as app_engine
 import models  # noqa: F401  # register all models on Base.metadata
 from models import AuthUser
 from .mock_dependencies import (
@@ -39,10 +39,18 @@ from .mock_dependencies import (
 )
 
 
+def _reset_database(bind):
+    Base.metadata.drop_all(bind=bind)
+    Base.metadata.create_all(bind=bind)
+
+
 @pytest.fixture
 def client():
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
+    # Test DB used by overridden get_db, plus app engine used by token helpers
+    # (create_db_session / SessionLocal) that are not dependency-overridden.
+    _reset_database(engine)
+    if app_engine.url != engine.url:
+        _reset_database(app_engine)
     client = AsyncClient(app=app, base_url="https://127.0.0.1/")
     yield client
 

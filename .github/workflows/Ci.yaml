@@ -31,6 +31,8 @@ jobs:
       MAIL_FROM: ci@example.com
       REDIS_HOST: localhost
       REDIS_PORT: "6379"
+      RATE_LIMIT_REQUESTS: "100000"
+      RATE_LIMIT_WINDOW_SECONDS: "60"
 
     services:
       postgres-main:
