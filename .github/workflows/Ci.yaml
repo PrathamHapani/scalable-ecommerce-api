@@ -17,7 +17,9 @@ jobs:
       POSTGRES_PASSWORD: postgres
       POSTGRES_MAIN_DB: ecommerce
       POSTGRES_TEST_DB: ecommerce_test
-      SQLALCHEMY_DATABASE_URL: postgresql://postgres:postgres@localhost:5433/ecommerce
+      # Both URLs point at postgres-test so app SessionLocal/create_db_session
+      # and test fixtures share one schema. postgres-main remains up for service health.
+      SQLALCHEMY_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ecommerce_test
       TEST_SQLALCHEMY_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ecommerce_test
       JWT_SECRET_KEY: ci-only-jwt-secret-not-for-production
       ALGORITHM: HS256

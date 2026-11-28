@@ -3,6 +3,8 @@ from httpx import AsyncClient
 import pytest
 from fastapi import status
 
+from models.auth_user import AuthUser
+from models.customer import Customer
 from schemas.product import ProductReturn
 from tests.conftest import get_current_verified_role_override_dependency
 from tests.endpoints.test_vendor import create_vendor
@@ -17,6 +19,45 @@ from tests.sample_datas.samples import (
     sample_product_review_update,
     sample_product_update,
 )
+from tests.sample_datas.testdb import TestingSessionLocal
+from utils.password_utils import pwd_context
+
+
+def seed_customer_for_reviews(customer_id: int = 1, auth_id: int = 1) -> None:
+    """Ensure FK targets exist for product review ownership checks."""
+    db = TestingSessionLocal()
+    try:
+        if not db.query(AuthUser).filter(AuthUser.id == auth_id).first():
+            db.add(
+                AuthUser(
+                    id=auth_id,
+                    email=f"reviewer{auth_id}@example.com",
+                    password=pwd_context.hash("2Strong"),
+                    default_role="customer",
+                    email_verified=True,
+                    phone_verified=True,
+                    is_superuser=False,
+                    role_id=customer_id,
+                )
+            )
+            db.flush()
+        if not db.query(Customer).filter(Customer.id == customer_id).first():
+            db.add(
+                Customer(
+                    id=customer_id,
+                    auth_id=auth_id,
+                    first_name="Review",
+                    last_name="Customer",
+                    username=f"reviewer{customer_id}",
+                    phone_number=f"+23470000000{customer_id}",
+                    country="Nigeria",
+                    state="Lagos",
+                    address="Test Address",
+                )
+            )
+        db.commit()
+    finally:
+        db.close()
 
 
 async def create_product(
@@ -312,6 +353,7 @@ async def test_create_product_review_success(
         database_override_dependencies,
         get_current_verified_role_override_dependency,
     )
+    seed_customer_for_reviews()
     rsp = await client.post(
         "/products/add-review",
         json=sample_product_review_create(),
@@ -331,6 +373,7 @@ async def test_update_product_review_success(
         database_override_dependencies,
         get_current_verified_role_override_dependency,
     )
+    seed_customer_for_reviews()
     await client.post(
         "/products/add-review",
         json=sample_product_review_create(),
@@ -354,6 +397,7 @@ async def test_update_product_review_nonexistent_review_id(
         database_override_dependencies,
         get_current_verified_role_override_dependency,
     )
+    seed_customer_for_reviews()
     await client.post(
         "/products/add-review",
         json=sample_product_review_create(),
