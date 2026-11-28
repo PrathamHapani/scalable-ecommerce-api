@@ -27,7 +27,9 @@ from tests.sample_datas.samples import (
     sample_get_verified_vendor,
 )
 from tests.sample_datas.testdb import engine, mock_get_db
-from models import auth_user, order, product, cart as cartmodel, AuthUser
+from core.db import Base
+import models  # noqa: F401  # register all models on Base.metadata
+from models import AuthUser
 from .mock_dependencies import (
     mock_crud_auth_user,
     mock_crud_customer,
@@ -39,16 +41,8 @@ from .mock_dependencies import (
 
 @pytest.fixture
 def client():
-    # Drop Tables
-    auth_user.Base.metadata.drop_all(bind=engine)
-    product.Base.metadata.drop_all(bind=engine)
-    cartmodel.Base.metadata.drop_all(bind=engine)
-    order.Base.metadata.drop_all(bind=engine)
-    # Create tables
-    auth_user.Base.metadata.create_all(bind=engine)
-    product.Base.metadata.create_all(bind=engine)
-    cartmodel.Base.metadata.create_all(bind=engine)
-    order.Base.metadata.create_all(bind=engine)
+    Base.metadata.drop_all(bind=engine)
+    Base.metadata.create_all(bind=engine)
     client = AsyncClient(app=app, base_url="https://127.0.0.1/")
     yield client
 

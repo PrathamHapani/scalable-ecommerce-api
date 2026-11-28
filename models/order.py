@@ -5,7 +5,6 @@ from core.db import Base
 from sqlalchemy import (
     Column,
     ForeignKey,
-    Index,
     Integer,
     String,
     TIMESTAMP,
@@ -17,7 +16,6 @@ from .customer import Customer
 
 class Order(Base):
     __tablename__ = "orders"
-    __table_args__ = (Index("ix_orders_customer_id", "customer_id"),)
 
     STATUS: ClassVar[str] = "status"
 
@@ -44,11 +42,6 @@ class Order(Base):
 
 class OrderItem(Base):
     __tablename__ = "order_items"
-    __table_args__ = (
-        Index("ix_order_items_order_id", "order_id"),
-        Index("ix_order_items_vendor_id", "vendor_id"),
-        Index("ix_order_items_product_id", "product_id"),
-    )
 
     id = Column(Integer, primary_key=True, nullable=False)
 

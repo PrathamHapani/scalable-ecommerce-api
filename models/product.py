@@ -8,7 +8,6 @@ from sqlalchemy import (
     Column,
     DateTime,
     ForeignKey,
-    Index,
     Integer,
     String,
     TIMESTAMP,
@@ -81,10 +80,6 @@ class ProductImage(Base):
 
 class ProductReview(Base):
     __tablename__ = "product_reviews"
-    __table_args__ = (
-        Index("ix_product_reviews_product_id", "product_id"),
-        Index("ix_product_reviews_customer_id", "customer_id"),
-    )
 
     id = Column(Integer, primary_key=True, nullable=False)
     product_id = Column(
